@@ -1,61 +1,82 @@
 # RecruitFlow
 
-**A morning queue for the part of the job search that comes after “Apply.”**
-
 [Open the live app](https://recruitflow.replit.app/) · [Try the Figma prototype](https://www.figma.com/proto/diljYcTRSWghDLdETmJlqj/RecruitFlow?node-id=2-334) · [Follow the FigJam workflow](https://www.figma.com/board/QeXhKiYae9Mw3YMpyL4Qv3) · [Read the project brief](docs/submission/RecruitFlow%20-%20Project%20brief.pdf)
+
+I’m Olaoluwa. For Replit’s **Build an App that Shows Its Work** design challenge, we were asked to automate a task we usually do manually. I chose what I do after I apply for a role.
+
+One thing I’ve noticed when my friends and I are recruiting is how much time we spend figuring out who to reach out to. LinkedIn helps me find people, but it doesn’t really keep me accountable for reaching out. I can find someone I’d like to talk to today, tell myself I’ll reach out later and end up never sending the message.
+
+Most times, by the time I’m ready to send a message, I’ve gone back to read the job description, looked through the person’s profile and tried to figure out which of my experiences would be relevant to them.
+
+That’s why I built **RecruitFlow**. I wanted to open the app in the morning, see who I could reach out to and why, and have a personalized email or LinkedIn message ready for me to review.
 
 ![Six RecruitFlow designs covering the morning queue, applications, story permissions, channel drafts, workflow and recovery](docs/submission/02%20-%20App%20images/Galleries/RecruitFlow-Gallery.jpg)
 
-I’m Olaoluwa. I built RecruitFlow for Replit’s **Build an App that Shows Its Work** design challenge. While applying for new grad software roles, I kept doing the same thing by hand. I’d reopen a job description, figure out whether to talk to a recruiter or an engineer, look for a project worth mentioning, then check whether I’d already reached out.
+## What you can try right now
 
-I wanted to open my laptop and see a short list of people, a reason for each choice and a first draft I could stand behind. I also wanted to know what got skipped. If the app stopped halfway through, I wanted to pick up where it left off.
+[Open the demo](https://recruitflow.replit.app/). I used fictional people and applications so you can try the whole process without signing in, uploading your résumé or messaging anyone. The app actually ranks the roles and saves the drafts. Live contact discovery and email sending are still on my list.
 
-**The public demo runs the workflow on fictional data.** It ranks applications, filters sample contacts and saves drafts for review. It makes no live contact lookups, model calls or message deliveries. You can try it without signing in or sharing a résumé.
+One thing you’ll notice is that the app stops after saving **7 of 9 messages**. I did that on purpose. If I’ve already worked on seven messages and something goes wrong with the eighth, why should I have to start all over?
 
-## Try breaking it
-
-1. Open [How it works](https://recruitflow.replit.app/). If a previous run is complete, choose **Try recovery scenario**.
-2. A simulated timeout pauses drafting at **7 of 9**. Refresh the page. The same seven drafts should still be there.
-3. Select **Recover 2 missing messages**. The second attempt finishes the original run. Check **Save queue** for nine saved messages, zero duplicates and zero sends.
-4. Open **Morning queue**. Compare an email-only contact with someone who has both channels. Check which approved story supplied the opening line.
+1. On **How it works**, refresh the page once you see seven saved messages. If you’ve already completed the run, click **Try recovery scenario** first.
+2. Click **Recover 2 missing messages**. You should still have the first seven, plus the two that were missing.
+3. Check **Save queue**. You’ll see nine saved messages, no duplicates and no messages sent.
+4. Open **Morning queue** and look for Jordan Ellis. You can see the email draft and the experience the app used to write it.
 
 | Before recovery · Replit preview | After recovery · live deployment |
 | --- | --- |
 | [![Interrupted run with seven saved drafts and an option to recover two](docs/screens/browser-interrupted-desktop.jpg)](docs/screens/browser-interrupted-desktop.jpg) | [![Completed seven-step workflow showing nine messages saved for six people](docs/submission/01%20-%20Live%20demo/How-It-Works-Live.jpg)](docs/submission/01%20-%20Live%20demo/How-It-Works-Live.jpg) |
 
-The timeout is deliberate. The server writes, reload and retry are real. Each step shows the outcome and time spent in server logic. That timing excludes network latency and the database commit.
+## What I mean by personalized
 
-## How nine records become six people and nine drafts
+Take Jordan, for example. Jordan is a frontend engineer at Cedar Health who works on accessibility. Of the three experiences Avery gave the app permission to mention, it picked the one about keyboard navigation. Here’s the actual email draft from the demo.
 
-| Step | Decision in the sample run |
+> Hi Jordan,
+>
+> I rebuilt the keyboard navigation in a campus volunteering app using React and TypeScript.
+>
+> I'm exploring patient experience at Cedar Health. How does your team approach accessibility in day-to-day work?
+>
+> Thank you,<br>
+> Avery Morgan
+
+Jordan only has an email address in the demo, so that’s the only draft you’ll see. Even when someone has both channels, I don’t want an email saying “I reached out to you on LinkedIn” just because I opened their profile. That’s why I made opening a profile and confirming I reached out two separate actions.
+
+## Why there are nine messages for six people
+
+I set a daily limit of **10 new people**. If I have both your email and your LinkedIn profile, you’re still one person. Here’s what happens in the sample run.
+
+| Step in the app | What happened |
 | --- | --- |
-| 1 · Load context | Read three profile facts and three stories approved for mention. Keep private stories and writing samples out of drafts. |
-| 2 · Rank roles | Compare documented skills with three applications. Keep companies of interest eligible without implying I applied. |
-| 3 · Find people | Match the selected job titles against nine fictional records. |
-| 4 · Remove duplicates | Combine two records for the same person, preserving compatible contact details. Eight people remain. |
-| 5 · Check channels | Hold one conflicting identity and skip one unreachable person. Six people use six of ten daily spots. |
-| 6 · Draft messages | Three people have both channels, two have email only and one has LinkedIn only. That yields five emails and four LinkedIn notes. |
-| 7 · Save queue | Save each draft against its run, person and channel. Show both attempts in the run history. |
+| Load context | The app found three profile facts and three stories it could mention. It left out private stories and samples meant only to show how I write. |
+| Rank roles | It compared the skills in the profile with three job descriptions. I can also include companies I’m interested in even if I haven’t applied yet. |
+| Find people | Nine sample records matched the job titles I selected. |
+| Remove duplicates | Two records belonged to the same person. Combining their contact details left eight people. |
+| Check channels | One person’s details conflicted and another had no usable contact information. That left six people and four spots for the day. |
+| Draft messages | Three people had both channels, two had email only and one had LinkedIn only. That gave me five emails and four LinkedIn notes. |
+| Save queue | The app saved all nine drafts for review and kept the history of both attempts. |
 
-For example, Jordan is a fictional frontend engineer whose team works on accessibility. RecruitFlow picks the approved story about rebuilding keyboard navigation and asks how the team approaches accessibility in day-to-day work. Jordan has email only, so the app never suggests a previous LinkedIn conversation.
+## How I built it
 
-## From sketch to working app
+I started by mapping out what I usually do manually in FigJam. At first, I was thinking about who to reach out to and what to say. Once I started designing the screens, I had to answer a few more questions. What if two profiles look like the same person but the details don’t match? What if I’m comfortable sharing an experience today and change my mind tomorrow?
 
-I started in FigJam with the decisions I usually make in my head. What happens if two profiles disagree? What if I have only an email address? What if I change my mind about sharing a story? I turned those questions into [16 connected Figma screens](https://www.figma.com/design/diljYcTRSWghDLdETmJlqj/RecruitFlow), including the less convenient states.
+I worked through those cases in [16 Figma screens](https://www.figma.com/design/diljYcTRSWghDLdETmJlqj/RecruitFlow). You can follow the interruption and recovery in frames 8 through 11.
 
 | [Morning queue](https://www.figma.com/design/diljYcTRSWghDLdETmJlqj/RecruitFlow?node-id=2-334) | [Applications](https://www.figma.com/design/diljYcTRSWghDLdETmJlqj/RecruitFlow?node-id=2-338) | [Profile](https://www.figma.com/design/diljYcTRSWghDLdETmJlqj/RecruitFlow?node-id=2-340) |
 | --- | --- | --- |
 | ![Queue with a selected person and draft](docs/submission/02%20-%20App%20images/Portraits/RecruitFlow-01-Morning-Queue.png) | ![Ranked applications and interests](docs/submission/02%20-%20App%20images/Portraits/RecruitFlow-02-Applications.png) | ![Personal stories with permission choices](docs/submission/02%20-%20App%20images/Portraits/RecruitFlow-03-Your-Stories.png) |
 
-The gallery and phone artwork use screenshots from my earlier local build. The screenshots above the workflow table show the Replit version. The original Figma design also explores future features, including email approval.
+I made the gallery and phone previews with screenshots from my earlier local build. The two recovery screenshots above show the Replit version. You’ll also see a few things in the Figma prototype, like approving an email for delivery, that I haven’t enabled in the public app yet.
 
 [All screen links](docs/submission/03%20-%20Design/Figma%20links.txt) · [Offline FigJam diagram and screen index](docs/submission/03%20-%20Design/Figma%20and%20FigJam.pdf) · [Mobile profile](docs/screens/browser-phone-profile.jpg) · [Mobile recovery](docs/screens/demo-phone.jpg) · [Full image collection](docs/submission/02%20-%20App%20images)
 
-I used Replit Agent to build the interface and the server in stages. I started with a repeatable set of fictional people and a local SQLite store. Then I connected the screens to the same run history, added a timeout I could reproduce, and tested refreshing and retrying from different views. Once those worked, I moved demo sessions to Neon so the deployed app could keep progress across server restarts.
+I used Replit Agent to build the interface and the API. I started with SQLite locally so I could run the same examples over and over. Once I could refresh the page and recover my drafts, I wanted to see what would happen if the server itself restarted. For the deployed app, I moved the demo sessions to Neon PostgreSQL.
 
-One deployment returned HTTP 503. The connection string had to satisfy the app’s host and TLS checks. I corrected the SSL mode to `verify-full`, kept the restricted database role and ran the recovery scenario again on the published site. The guard stayed in place.
+At some point, the app worked in Replit’s preview, but every time I opened the published link, it said **“The desk didn’t open.”** I’d set `channel_binding` to `verify-full` when I meant to set `sslmode` to `verify-full`. The server rejected the connection and returned HTTP 503. Once I fixed that, I tried the same recovery test on the published app.
 
 ## System architecture
+
+The app asks the server to move the run forward one step at a time. The server saves the result of each step, which is what you see on **How it works**. The timings there measure how long the server spent on the logic for each step. They exclude network and database commit time.
 
 ~~~mermaid
 flowchart TB
@@ -80,9 +101,11 @@ flowchart TB
     class Client,API,PG,SQ,Store,Job mint
 ~~~
 
-The client requests one step at a time. The server owns the decisions and the saved state. On refresh, the client reads the current workspace revision. A delayed response cannot overwrite a newer one. The cleanup job runs separately from the app and can request removal of expired demo sessions.
+### What happens if I click retry twice?
 
-### What happens on retry
+The [workflow engine](artifacts/api-server/src/recruitflow/engine.ts) checks which step and attempt the request belongs to. If the run has already moved on, it ignores the old request. PostgreSQL locks that session’s row while the server updates it, so two requests can’t change the same saved state at once.
+
+Before creating a draft, the app checks whether it already has one for that person, on that channel, in that run. That’s how it can keep the seven messages I already have and finish the other two.
 
 ~~~mermaid
 sequenceDiagram
@@ -108,39 +131,40 @@ sequenceDiagram
     API-->>App: Complete with nine unique drafts
 ~~~
 
-Three rules make this work. PostgreSQL locks the session row while a change is applied. The [engine](artifacts/api-server/src/recruitflow/engine.ts) ignores stale step or attempt numbers. Before writing, it checks the combination of **run + person + channel**. A repeated request can reuse an existing draft without duplicating it.
+There’s a similar issue when I have the app open on two devices. If I change a story on my phone while my laptop is still loading an older version, the [app keeps the newer version](artifacts/mobile/lib/workspaceState.ts). If I withdraw permission to use that story, the server also blocks me from copying an outdated draft. My edits to unrelated drafts stay intact.
 
-## Stack and trade-offs
+## Tech stack and trade-offs
 
-| Choice | Why I used it | Cost or limit |
+| What I used | Why I chose it | What I had to consider |
 | --- | --- | --- |
-| Expo, React Native, Expo Router and TypeScript | One interface adapts to a desktop workspace and a phone’s list and detail views. | A phone-sized browser test cannot establish how the app feels on a physical device. |
-| Node.js 24, Express, OpenAPI, Orval, Zod and TanStack Query | One contract describes the requests, generated client and server validation. | Contract changes require regenerating the types and checking both sides. |
-| Skill overlap and rule-based drafting | I can explain every match and trace each opening sentence to an approved story. | Templates offer less variety and keyword matching can miss equivalent skills. |
-| SQLite locally and PostgreSQL JSONB on Neon | A single transaction saves a session’s drafts, progress and events together. | A large history would make whole-session updates expensive. I would split durable records into separate tables. |
-| Fictional contacts and explicit review | Apollo’s people search required a paid plan. Sample data lets every reviewer reproduce the same edge cases without spending credits or contacting anyone. | The demo cannot establish real contact accuracy or delivery rates. |
+| Expo, React Native, Expo Router and TypeScript | I wanted to review a draft on my phone and see the whole queue on my laptop. | A layout that fits a phone-sized browser still needs testing on physical devices. |
+| Node.js 24, Express, OpenAPI, Orval, Zod and TanStack Query | I could describe an API request once and generate the client and validation code from it. | When I change the API, I need to regenerate the code and check both sides. |
+| Skill matching and templates | I wanted to be able to point to the exact story behind a sentence. The demo can do that without calling a model. | Two people can describe the same skill differently, and a keyword match can miss that. The drafts can also get repetitive. |
+| SQLite locally and PostgreSQL JSONB on Neon | I can save a draft and its progress together in one transaction. | As the history grows, rewriting the whole session gets expensive. I’d move drafts and events into separate tables. |
+| Fictional contacts | I found out that the Apollo people search endpoint I wanted required a paid plan. Using sample data also lets everyone try the same failure without spending credits. | I still need to test how accurately the app finds real people and verifies their contact details. |
 
 ## How I used MCP and managed secrets
 
-I used Model Context Protocol (MCP) connections during development to inspect the Figma design, review the Replit project and check the Neon branch and role permissions. I used GitHub for the scheduled cleanup workflow. These tools helped me verify the build. A visitor’s session runs through the app’s own API.
+I used Model Context Protocol (MCP) connections while building RecruitFlow to inspect my Figma designs, review the Replit project and check which Neon branch and database role I was working with. When you open the demo, the app talks directly to its own API. You don’t need any of my MCP connections.
 
-- **Separate credentials.** I kept the demo database URL in Replit Secrets. The cleanup job uses a separate secret shared through GitHub Actions and Replit. It can call the maintenance endpoint without holding the database password.
-- **Separate data.** The [Neon adapter](artifacts/api-server/src/recruitflow/neon-store.ts) checks the reviewed pooled host, TLS mode, database marker, schema version and role privileges. It rolls back a test write before accepting sessions. If verification fails, the demo stops with a 503. It never falls back to private records.
-- **Limited sessions.** Each visitor gets a random token. The server stores its hash. The [storage policy](artifacts/api-server/src/recruitflow/storage-policy.ts) limits sessions to 24 hours idle, seven days total, 256 KiB each and 200 active sessions.
-- **Permission changes.** Withdrawing a story invalidates drafts that rely on it. A stale copy action is rejected even if another screen still has the old draft. Unrelated edits survive.
-- **Public inputs.** The [demo routes](artifacts/api-server/src/routes/recruitflow.ts) restrict edits to sample choices. Private uploads and live sending stay disabled. Opening a profile and confirming contact are separate actions.
+The main thing I wanted to avoid was having someone open the public link and see my personal information. Here’s how I handled that.
 
-## Run the checks
+- I gave the demo its own database and a restricted role. The [Neon adapter](artifacts/api-server/src/recruitflow/neon-store.ts) checks the host, TLS settings, database marker, schema version and role permissions. It also performs a test write and rolls it back. If any check fails, the demo stops without trying a private database.
+- I kept the connection string in Replit Secrets. A scheduled GitHub Actions job uses a separate secret to ask the API to clean up expired sessions. That way, the job never needs the database password.
+- Each visitor gets a random session token. The server stores a hash of it. The [storage policy](artifacts/api-server/src/recruitflow/storage-policy.ts) allows up to 200 sessions, each limited to 256 KiB. Sessions expire after 24 hours of inactivity or seven days total.
+- The [public API](artifacts/api-server/src/routes/recruitflow.ts) only accepts predefined sample edits. Even if someone skips the interface and calls the API directly, they can’t upload a private résumé or send an email through the demo.
 
-Use Node.js 24 and the pnpm version pinned in [package.json](package.json). The core tests use fictional inputs and local storage. They require no provider keys.
+## What I tested
+
+I wanted to know if the seven drafts would survive a refresh, if two retries could create duplicates and if someone else opening the link could see my queue. I also tested what happens when I change my story permissions or reach my daily limit. All **29 [core tests](artifacts/api-server/tests/recruitflow.test.ts)** passed when I checked the submission.
+
+To run them yourself, use Node.js 24 and the pnpm version in [package.json](package.json). You can run the core tests locally without any provider keys.
 
 ~~~sh
 pnpm install --frozen-lockfile
 pnpm --filter @workspace/api-server test
 pnpm run typecheck
 ~~~
-
-The [core suite](artifacts/api-server/tests/recruitflow.test.ts) covers recovery, duplicate requests, story withdrawal, channel availability, session expiry and daily limits. All **29 tests** passed in the submission check.
 
 <details>
 <summary>Replit preview and integration tests</summary>
@@ -162,6 +186,16 @@ pnpm --filter @workspace/scripts test:recruitflow:a11y
 
 </details>
 
-## What I’ll build next
+## What’s next?
 
-I’ll start with verified contact discovery in a private workspace. For each match, I want to show the source and let the user resolve conflicting evidence. Then I’ll add email through a connected account, with approval tied to the exact recipient and draft version. If a provider times out after accepting a message, I’ll check delivery status before allowing another send. Recovering a missing draft and resending an email carry very different risks.
+Now, I know there are already a lot of tools out there for recruiting. Most of the ones I’ve tried still leave me to figure out who to contact and what to say after I apply. That’s the part I want RecruitFlow to handle for me.
+
+My goal is to be able to reach out to the right person in **two clicks** (at least in the final product). I’d like to see why the app picked that person, review the message and decide whether to send it. Hopefully, that also increases my chances of hearing back.
+
+Next, I’ll add verified contact discovery in a private workspace and let users approve the exact message and recipient before sending through a connected email account. If my email provider times out, there’s a chance the message already went through. I’ll need to check that before offering to send it again.
+
+So far, feedback from my friends has been good.
+
+Thank you to Replit and Replit Core!
+
+Olaoluwa
