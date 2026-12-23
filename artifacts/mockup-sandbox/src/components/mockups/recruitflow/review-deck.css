@@ -1,0 +1,127 @@
+.rf-deck {
+  --rf-ink: #19352e;
+  --rf-pine: #173c33;
+  --rf-lime: #c4e34f;
+  --rf-paper: #f4f2e9;
+  --rf-card: #fffefa;
+  --rf-muted: #63756c;
+  --rf-border: #e2e1d7;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  color: var(--rf-ink);
+  background:
+    radial-gradient(ellipse at 88% 12%, rgba(207, 220, 190, .28), transparent 35%),
+    var(--rf-paper);
+  font-family: "Geist", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  padding: 0 22px 25px;
+}
+.rf-deck * { box-sizing: border-box; }
+.rf-topbar { height: 68px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(25,53,46,.12); }
+.rf-brand { display: flex; align-items: center; gap: 10px; }
+.rf-mark { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--rf-lime); color: var(--rf-pine); }
+.rf-brand-name { font-size: 14px; font-weight: 700; letter-spacing: -.3px; }
+.rf-brand-sub { margin-top: 3px; font-size: 8px; font-weight: 700; letter-spacing: 1.15px; color: #75837a; }
+.rf-demo-chip { display: flex; align-items: center; gap: 6px; color: #63756c; font-size: 8px; font-weight: 700; letter-spacing: .85px; }
+.rf-demo-chip span { width: 6px; height: 6px; border-radius: 50%; background: #9da88c; }
+.rf-intro { padding: 23px 0 14px; }
+.rf-intro-kicker { display: flex; align-items: center; gap: 8px; font-size: 8px; font-weight: 700; letter-spacing: 1px; color: #75837a; }
+.rf-kicker-line { width: 18px; height: 1px; background: #b8c0b5; }
+.rf-intro h1 { font-family: "Instrument Serif", Georgia, serif; font-size: clamp(37px, 10vw, 47px); font-weight: 400; line-height: .98; letter-spacing: -1.5px; margin: 13px 0 7px; }
+.rf-intro h1 em { color: #768570; font-weight: 400; }
+.rf-intro p { max-width: 340px; color: var(--rf-muted); font-size: 12px; line-height: 1.55; margin: 0; }
+.rf-shelves { height: 43px; display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--rf-border); gap: 14px; }
+.rf-shelves button { position: relative; padding: 0 0 10px; border: 0; background: none; color: #75837a; display: flex; align-items: center; justify-content: center; gap: 6px; font: inherit; font-size: 10px; cursor: pointer; white-space: nowrap; }
+.rf-shelves button b { display: grid; place-items: center; min-width: 17px; height: 17px; border-radius: 9px; background: #e9e8dd; color: #6f7c70; font-size: 9px; }
+.rf-shelves button.active { color: var(--rf-pine); font-weight: 700; }
+.rf-shelves button.active b { background: var(--rf-lime); color: var(--rf-pine); }
+.rf-shelves button.active:after { content: ""; position: absolute; height: 2px; left: 8px; right: 8px; bottom: -1px; background: var(--rf-pine); border-radius: 2px; }
+.rf-review-area { padding-top: 15px; }
+.rf-review-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
+.rf-meta-label { display: flex; align-items: center; gap: 7px; color: #75837a; font-size: 8px; font-weight: 700; letter-spacing: .85px; }
+.rf-pulse { width: 6px; height: 6px; border-radius: 50%; background: #a6bf48; }
+.rf-counter { font-family: "Instrument Serif", Georgia, serif; color: #75837a; font-size: 14px; }
+.rf-counter strong { color: var(--rf-ink); font-weight: 400; font-size: 18px; }
+.rf-card { background: var(--rf-card); border: 1px solid #e6e4da; border-radius: 15px; overflow: hidden; box-shadow: 0 10px 28px rgba(34, 52, 40, .07); animation: rf-arrive .28s ease-out both; }
+.rf-card-top { position: relative; overflow: hidden; padding: 15px 17px 14px; min-height: 163px; background: #e7ede0; }
+.rf-card-top.rf-clay { background: #f1e5dc; }
+.rf-card-top.rf-blue { background: #e4ebec; }
+.rf-card-ornament { position: absolute; top: -56px; right: -30px; width: 170px; height: 170px; border: 1px solid rgba(43, 77, 59, .12); border-radius: 50%; }
+.rf-card-ornament span { position: absolute; inset: 16px; border: 1px solid rgba(43, 77, 59, .1); border-radius: 50%; }
+.rf-card-ornament span:nth-child(2) { inset: 34px; }
+.rf-card-ornament span:nth-child(3) { inset: 52px; }
+.rf-card-topline { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; }
+.rf-fit-label { color: #4c6a53; font-size: 8px; font-weight: 700; letter-spacing: .8px; display: flex; align-items: center; gap: 5px; }
+.rf-save { width: 29px; height: 29px; border: 1px solid rgba(25,53,46,.14); border-radius: 9px; color: #516954; background: rgba(255,254,250,.54); display: grid; place-items: center; cursor: pointer; }
+.rf-save.saved { background: var(--rf-pine); color: #eff3dc; border-color: var(--rf-pine); }
+.rf-person-ident { position: relative; display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.rf-avatar { width: 43px; height: 43px; flex: 0 0 43px; border-radius: 14px; display: grid; place-items: center; background: var(--rf-pine); color: #f3f2e9; font-family: "Instrument Serif", Georgia, serif; font-size: 18px; }
+.rf-person-title { min-width: 0; flex: 1; }
+.rf-person-title h2 { margin: 0 0 3px; color: var(--rf-ink); font-family: "Instrument Serif", Georgia, serif; font-size: 25px; font-weight: 400; line-height: 1; letter-spacing: -.4px; }
+.rf-person-title p { margin: 0; color: #586a5e; font-size: 10px; }
+.rf-score { width: 43px; height: 43px; border: 1px solid rgba(25,53,46,.18); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--rf-pine); background: rgba(255,254,250,.35); }
+.rf-score b { font-family: "Instrument Serif", Georgia, serif; font-size: 16px; font-weight: 400; line-height: 1; }
+.rf-score span { margin-top: 2px; font-size: 6px; font-weight: 700; letter-spacing: .7px; }
+.rf-to-reach { width: 43px; height: 43px; flex: 0 0 43px; border: 1px solid rgba(25,53,46,.18); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #58705a; background: rgba(255,254,250,.35); font-size: 7px; line-height: 1.15; font-weight: 700; letter-spacing: .55px; text-align: center; }
+.rf-company-line { position: relative; margin: 10px 0 0 53px; display: flex; align-items: center; gap: 7px; color: #627368; font-size: 9px; white-space: nowrap; }
+.rf-company-line i { width: 3px; height: 3px; background: #98a393; border-radius: 50%; }
+.rf-company-line span:last-child { min-width: 0; display: flex; align-items: center; gap: 3px; overflow: hidden; text-overflow: ellipsis; }
+.rf-card-content { padding: 13px 17px 7px; }
+.rf-match-label, .rf-expand-heading { display: flex; align-items: center; gap: 7px; color: #718076; font-size: 8px; font-weight: 700; letter-spacing: .9px; }
+.rf-match-label span, .rf-expand-heading span { color: #a1ad9c; font-family: "Instrument Serif", Georgia, serif; font-size: 15px; font-weight: 400; }
+.rf-why { margin: 6px 0 10px; color: #314b3e; font-family: "Instrument Serif", Georgia, serif; font-size: 17px; line-height: 1.2; letter-spacing: -.15px; }
+.rf-skill-row { display: flex; align-items: center; gap: 8px; padding: 8px 0 11px; border-top: 1px solid #eeede5; }
+.rf-skill-icon { width: 26px; height: 26px; display: grid; place-items: center; background: #f0f1e6; color: #62765d; border-radius: 8px; }
+.rf-skill-row div:nth-child(2) { display: flex; flex-direction: column; gap: 2px; }
+.rf-skill-row div:nth-child(2) span { color: #879287; font-size: 7px; font-weight: 700; letter-spacing: .75px; }
+.rf-skill-row div:nth-child(2) b { color: var(--rf-ink); font-size: 10px; }
+.rf-skill-rule { flex: 1; height: 1px; background: #eeede5; margin-left: 8px; }
+.rf-source { padding: 8px 10px 8px; background: #f5f4ec; border-radius: 9px; }
+.rf-source-head { display: flex; align-items: center; gap: 5px; color: #768378; font-size: 7px; font-weight: 700; letter-spacing: .7px; }
+.rf-source-icon { display: grid; place-items: center; color: #52705a; }
+.rf-source-check { margin-left: auto; display: flex; align-items: center; gap: 3px; color: #68804c; }
+.rf-source-title { margin: 5px 0 2px; color: #30473a; font-family: "Instrument Serif", Georgia, serif; font-size: 15px; }
+.rf-source-meta { color: #7a857b; font-size: 8px; }
+.rf-expand-button { margin: 9px 0 0; width: 100%; display: flex; justify-content: center; align-items: center; gap: 6px; color: #64756a; border: 0; background: none; font: inherit; font-size: 9px; cursor: pointer; }
+.rf-expand-button svg { transition: transform .2s ease; }
+.rf-expand-button .rf-chevron-open { transform: rotate(180deg); }
+.rf-expanded { margin-top: 13px; padding-top: 12px; border-top: 1px solid #eeede5; animation: rf-arrive .2s ease-out both; }
+.rf-expanded > p { margin: 8px 0; color: #52645a; font-family: "Instrument Serif", Georgia, serif; font-size: 14px; line-height: 1.4; }
+.rf-channel { display: flex; align-items: center; gap: 6px; padding: 8px 9px; background: #f5f4ec; border-radius: 7px; color: #52645a; font-size: 9px; }
+.rf-channel-verified { margin-left: auto; color: #71814e; font-size: 7px; font-weight: 700; letter-spacing: .6px; }
+.rf-safety-note { display: flex; align-items: center; gap: 5px; margin-top: 8px; color: #6d7a70; font-size: 8px; }
+.rf-safety-note svg { color: #758956; }
+.rf-card-footer { display: grid; grid-template-columns: .82fr 1.18fr; gap: 9px; padding: 12px 17px 15px; border-top: 1px solid #eeede5; }
+.rf-card-footer button { min-height: 39px; border-radius: 9px; display: flex; align-items: center; justify-content: center; gap: 7px; font: inherit; font-size: 10px; font-weight: 650; cursor: pointer; transition: transform .15s ease, background .15s ease; }
+.rf-card-footer button:active { transform: scale(.98); }
+.rf-pass { border: 1px solid #e2e1d7; background: transparent; color: #68776d; }
+.rf-approve { border: 1px solid var(--rf-pine); background: var(--rf-pine); color: #f4f2e9; }
+.rf-next-row { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; }
+.rf-next-row > button { width: 29px; height: 29px; border-radius: 50%; background: transparent; border: 1px solid #d8dacf; color: #627268; display: grid; place-items: center; cursor: pointer; }
+.rf-progress { display: flex; align-items: center; gap: 5px; }
+.rf-progress button { width: 5px; height: 5px; padding: 0; border: 0; border-radius: 4px; background: #c9cfc4; cursor: pointer; transition: width .2s ease, background .2s ease; }
+.rf-progress button.current { width: 20px; background: var(--rf-pine); }
+.rf-notice { position: relative; display: flex; align-items: center; gap: 7px; margin-top: 10px; padding: 9px 32px 9px 10px; color: #42614a; background: #e6eddb; border-radius: 8px; font-size: 9px; animation: rf-arrive .2s ease-out both; }
+.rf-notice button { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); display: grid; place-items: center; width: 22px; height: 22px; border: 0; background: transparent; color: #627268; cursor: pointer; }
+.rf-empty { min-height: 320px; padding: 42px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: var(--rf-card); border: 1px solid #e6e4da; border-radius: 15px; }
+.rf-empty-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 14px; background: #edf1e2; color: #5e7850; }
+.rf-empty h2 { margin: 13px 0 5px; font: 400 25px/1 "Instrument Serif", Georgia, serif; }
+.rf-empty p { max-width: 245px; margin: 0; color: #738076; font-size: 11px; line-height: 1.5; }
+.rf-empty button { margin-top: 16px; padding: 9px 11px; display: flex; align-items: center; gap: 7px; border: 0; border-radius: 8px; background: var(--rf-pine); color: var(--rf-paper); font: inherit; font-size: 10px; cursor: pointer; }
+.rf-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 17px; padding-top: 12px; border-top: 1px solid rgba(25,53,46,.12); }
+.rf-daily { display: flex; align-items: center; gap: 6px; color: #718076; font-size: 8px; white-space: nowrap; }
+.rf-daily svg { color: #84917f; }
+.rf-daily-bar { width: 42px; height: 3px; overflow: hidden; border-radius: 4px; background: #dfe2d6; }
+.rf-daily-bar i { display: block; height: 100%; border-radius: inherit; background: #9cb547; }
+.rf-footer-help { display: flex; align-items: center; gap: 5px; padding: 3px 0; border: 0; background: transparent; color: #68776d; font: inherit; font-size: 8px; white-space: nowrap; cursor: pointer; }
+@keyframes rf-arrive { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@media (min-width: 600px) {
+  .rf-deck { max-width: 480px; margin: 0 auto; padding-right: 28px; padding-left: 28px; border-right: 1px solid rgba(25,53,46,.06); border-left: 1px solid rgba(25,53,46,.06); }
+}
+@media (max-width: 370px) {
+  .rf-deck { padding-right: 16px; padding-left: 16px; }
+  .rf-company-line { font-size: 8px; }
+  .rf-intro h1 { font-size: 39px; }
+}

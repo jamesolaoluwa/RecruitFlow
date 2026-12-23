@@ -1,0 +1,61 @@
+RecruitFlow  /  Original product design
+
+Interactive prototype
+https://www.figma.com/proto/diljYcTRSWghDLdETmJlqj/RecruitFlow?node-id=2-334
+
+Design file
+https://www.figma.com/design/diljYcTRSWghDLdETmJlqj/RecruitFlow
+
+How it works board
+https://www.figma.com/board/QeXhKiYae9Mw3YMpyL4Qv3
+
+For the recovery sequence, open frames 08 through 11.
+Frames that show delivery illustrate future functionality.
+
+01  Morning queue
+https://www.figma.com/design/diljYcTRSWghDLdETmJlqj/RecruitFlow?node-id=2-334
+
+02  Review email
+https://www.figma.com/design/diljYcTRSWghDLdETmJlqj/RecruitFlow?node-id=2-335
+
+03  LinkedIn opened
+https://www.figma.com/design/diljYcTRSWghDLdETmJlqj/RecruitFlow?node-id=2-336
+
+04  Email sent
+https://www.figma.com/design/diljYcTRSWghDLdETmJlqj/RecruitFlow?node-id=2-337
+
+05  Applications and interests
+https://www.figma.com/design/diljYcTRSWghDLdETmJlqj/RecruitFlow?node-id=2-338
+
+06  Add application
+https://www.figma.com/design/diljYcTRSWghDLdETmJlqj/RecruitFlow?node-id=2-339
+
+07  My profile
+https://www.figma.com/design/diljYcTRSWghDLdETmJlqj/RecruitFlow?node-id=2-340
+
+08  How It Works
+https://www.figma.com/design/diljYcTRSWghDLdETmJlqj/RecruitFlow?node-id=2-341
+
+09  Interrupted
+https://www.figma.com/design/diljYcTRSWghDLdETmJlqj/RecruitFlow?node-id=2-342
+
+10  Retrying
+https://www.figma.com/design/diljYcTRSWghDLdETmJlqj/RecruitFlow?node-id=2-343
+
+11  Recovered
+https://www.figma.com/design/diljYcTRSWghDLdETmJlqj/RecruitFlow?node-id=2-344
+
+12  Uncertain profile
+https://www.figma.com/design/diljYcTRSWghDLdETmJlqj/RecruitFlow?node-id=2-345
+
+13  Confirm prior outreach
+https://www.figma.com/design/diljYcTRSWghDLdETmJlqj/RecruitFlow?node-id=3-420
+
+14  Coordinated follow-up
+https://www.figma.com/design/diljYcTRSWghDLdETmJlqj/RecruitFlow?node-id=3-421
+
+15  Email only
+https://www.figma.com/design/diljYcTRSWghDLdETmJlqj/RecruitFlow?node-id=5-724
+
+16  LinkedIn only
+https://www.figma.com/design/diljYcTRSWghDLdETmJlqj/RecruitFlow?node-id=5-725

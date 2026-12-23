@@ -1,0 +1,29 @@
+RecruitFlow — Job Outreach Planner
+https://recruitflow.replit.app/
+
+After I apply for a job, I spend time figuring out who to contact and what to say. RecruitFlow ranks roles, removes duplicates, flags uncertain matches and prepares email and LinkedIn drafts for review. The demo uses fictional people and shows each step. A simulated timeout pauses the run after seven of nine drafts. Retrying saves just the two missing drafts. Next I’ll add live contact discovery and email sending with user approval.
+
+TRY THE RECOVERY DEMO
+Open How it works. If the run is complete, choose Try recovery scenario.
+At 7 of 9 drafts, refresh the page. The seven saved drafts should remain.
+Select Recover 2 missing messages. Check Save queue for nine messages,
+six people, zero duplicates and zero sends. Open Morning queue to review them.
+Use the fictional sample data throughout.
+
+IN THIS PACKAGE
+RecruitFlow - Project brief.pdf
+    The idea, the seven steps, system design, trade-offs, MCP and security.
+
+01 - Live demo
+    How-It-Works-Live.jpg is the challenge preview. It shows a completed
+    recovery run on the deployed site at 1362 x 908 pixels.
+
+02 - App images
+    Three galleries, six phone previews, two covers and nine screenshots
+    from the earlier local build. Its layout and storage differ from the
+    deployed demo. The live screenshot above shows the submitted version.
+
+03 - Design
+    Figma and FigJam.pdf links to all 16 design states. Page 2 contains
+    the original workflow diagram. The prototype includes future features.
+    Figma links.txt lists the same destinations as plain URLs.

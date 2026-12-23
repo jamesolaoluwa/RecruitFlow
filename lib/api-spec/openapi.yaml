@@ -1,0 +1,565 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.2.0
+  description: RecruitFlow isolated demo and private workspace boundary
+servers:
+  - url: /api
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthStatus" }
+  /recruitflow/demo/sessions:
+    post:
+      operationId: createDemoSession
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DemoSessionInput" }
+      responses:
+        "201":
+          description: Created isolated fictional workspace
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DemoSession" }
+  /recruitflow/demo/workspace:
+    get:
+      operationId: getDemoWorkspace
+      responses:
+        "200":
+          description: This demo session's workspace
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Workspace" }
+  /recruitflow/demo/runs:
+    post:
+      operationId: startDemoRun
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RunInput" }
+      responses:
+        "200":
+          description: New or idempotently existing run
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Workspace" }
+  /recruitflow/demo/runs/{id}/advance:
+    post:
+      operationId: advanceDemoRun
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdvanceInput" }
+      responses:
+        "200":
+          description: One persisted step, draft, or terminal result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Workspace" }
+  /recruitflow/demo/runs/{id}/retry:
+    post:
+      operationId: retryDemoRun
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Same run resumed without regenerating completed drafts
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Workspace" }
+  /recruitflow/demo/profile:
+    put:
+      operationId: saveDemoProfile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Profile" }
+      responses:
+        "200":
+          description: Saved demo profile and invalidated stale drafts
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Workspace" }
+  /recruitflow/demo/sample-actions:
+    post:
+      operationId: applyDemoSampleAction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SampleActionInput" }
+      responses:
+        "200":
+          description: Applied a server-owned fictional choice
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Workspace" }
+  /recruitflow/demo/maintenance:
+    post:
+      operationId: cleanupDemoSessions
+      description: Requires a separate server-side maintenance bearer secret. Not a visitor action.
+      responses:
+        "200":
+          description: Deleted expired fictional sessions
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CleanupResult" }
+  /recruitflow/demo/stories:
+    post:
+      operationId: saveDemoStory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StoryInput" }
+      responses:
+        "200":
+          description: Saved story and invalidated dependent drafts
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Workspace" }
+  /recruitflow/demo/stories/{id}:
+    delete:
+      operationId: deleteDemoStory
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Deleted story and withdrew dependent drafts
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Workspace" }
+  /recruitflow/demo/applications:
+    post:
+      operationId: saveDemoApplication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApplicationInput" }
+      responses:
+        "200":
+          description: Application saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Workspace" }
+  /recruitflow/demo/applications/{id}:
+    delete:
+      operationId: deleteDemoApplication
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Application deleted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Workspace" }
+  /recruitflow/demo/interests:
+    post:
+      operationId: saveDemoInterest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InterestInput" }
+      responses:
+        "200":
+          description: Interest saved without implying an application
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Workspace" }
+  /recruitflow/demo/interests/{id}:
+    delete:
+      operationId: deleteDemoInterest
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Interest deleted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Workspace" }
+  /recruitflow/demo/drafts/{id}:
+    put:
+      operationId: saveDemoDraft
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DraftInput" }
+      responses:
+        "200":
+          description: Version-checked draft saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Workspace" }
+  /recruitflow/demo/drafts/{id}/action:
+    post:
+      operationId: actOnDemoDraft
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DraftActionInput" }
+      responses:
+        "200":
+          description: Validated outreach state transition; external sending disabled
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Workspace" }
+  /recruitflow/demo/people/{id}/resolve:
+    post:
+      operationId: resolveDemoPerson
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/IdentityInput" }
+      responses:
+        "200":
+          description: Identity explicitly confirmed or held
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Workspace" }
+  /recruitflow/private/status:
+    get:
+      operationId: getPrivateStatus
+      responses:
+        "200":
+          description: Authenticated private runtime setup status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PrivateStatus" }
+  /recruitflow/private/workspace:
+    get:
+      operationId: getPrivateWorkspace
+      responses:
+        "200":
+          description: Available only after storage review
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Workspace" }
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, minLength: 1, maxLength: 100 }
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string }
+    DemoSessionInput:
+      type: object
+      required: [failureDemo]
+      properties:
+        failureDemo: { type: boolean, default: true }
+    DemoSession:
+      type: object
+      required: [token, workspace]
+      properties:
+        token: { type: string }
+        workspace: { $ref: "#/components/schemas/Workspace" }
+    Profile:
+      type: object
+      required: [version, name, headline, facts, roles, runTime, timezone, dailyMax, channels, resumeName, linkedinName]
+      properties:
+        version: { type: integer, minimum: 1 }
+        name: { type: string, minLength: 1, maxLength: 100 }
+        headline: { type: string, maxLength: 1000 }
+        facts: { type: array, maxItems: 100, items: { type: string, maxLength: 2000 } }
+        roles: { type: array, minItems: 1, maxItems: 20, items: { type: string, minLength: 1, maxLength: 120 } }
+        runTime: { type: string, pattern: '^(?:[01]\d|2[0-3]):[0-5]\d$' }
+        timezone: { type: string, minLength: 1, maxLength: 100 }
+        dailyMax: { type: integer, minimum: 1, maximum: 10 }
+        channels: { type: string, enum: [both, linkedin, email] }
+        resumeName: { type: string, maxLength: 200 }
+        linkedinName: { type: string, maxLength: 200 }
+    StoryInput:
+      type: object
+      required: [title, body, tags, permission]
+      properties:
+        id: { type: string }
+        expectedVersion: { type: integer, minimum: 1 }
+        title: { type: string, minLength: 1, maxLength: 200 }
+        body: { type: string, minLength: 1, maxLength: 100000 }
+        tags: { type: array, maxItems: 30, items: { type: string, maxLength: 80 } }
+        permission: { type: string, enum: [private, tone_only, mentionable] }
+    Story:
+      allOf:
+        - $ref: "#/components/schemas/StoryInput"
+        - type: object
+          required: [id, version]
+          properties:
+            id: { type: string }
+            version: { type: integer }
+    ApplicationInput:
+      type: object
+      required: [company, description, role, team, product, status, date, url]
+      properties:
+        id: { type: string }
+        expectedVersion: { type: integer, minimum: 1 }
+        company: { type: string, minLength: 1, maxLength: 200 }
+        description: { type: string, minLength: 1, maxLength: 30000 }
+        role: { type: string, maxLength: 200 }
+        team: { type: string, maxLength: 200 }
+        product: { type: string, maxLength: 200 }
+        status: { type: string, enum: [applied, interviewing, offer, rejected, withdrawn] }
+        date: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        url: { type: string, maxLength: 2000 }
+    Application:
+      allOf:
+        - $ref: "#/components/schemas/ApplicationInput"
+        - type: object
+          required: [id, version, matchReason, score]
+          properties:
+            id: { type: string }
+            version: { type: integer, minimum: 1 }
+            matchReason: { type: string }
+            score: { type: integer }
+    InterestInput:
+      type: object
+      required: [company, team, product, notes]
+      properties:
+        id: { type: string }
+        expectedVersion: { type: integer, minimum: 1 }
+        company: { type: string, minLength: 1, maxLength: 200 }
+        team: { type: string, maxLength: 200 }
+        product: { type: string, maxLength: 200 }
+        notes: { type: string, maxLength: 10000 }
+    Interest:
+      allOf:
+        - $ref: "#/components/schemas/InterestInput"
+        - type: object
+          required: [id, version]
+          properties:
+            id: { type: string }
+            version: { type: integer, minimum: 1 }
+    Source:
+      type: object
+      required: [label, employer, observedAt, detail]
+      properties:
+        label: { type: string }
+        employer: { type: string }
+        observedAt: { type: string }
+        detail: { type: string }
+    Person:
+      type: object
+      required: [id, name, title, company, team, initials, skill, matchReason, email, linkedinUrl, identityStatus, sources, score]
+      properties:
+        emailStatus: { type: string, enum: [available, missing, bounced], default: available }
+        id: { type: string }
+        name: { type: string }
+        title: { type: string }
+        company: { type: string }
+        team: { type: string }
+        initials: { type: string }
+        skill: { type: string }
+        matchReason: { type: string }
+        email: { type: [string, "null"] }
+        linkedinUrl: { type: [string, "null"] }
+        identityStatus: { type: string, enum: [verified, held] }
+        sources: { type: array, items: { $ref: "#/components/schemas/Source" } }
+        score: { type: integer }
+    DraftInput:
+      type: object
+      required: [version, body, emailSubject, emailBody]
+      properties:
+        version: { type: integer, minimum: 1 }
+        body: { type: string, minLength: 1, maxLength: 2000 }
+        emailSubject: { type: string, minLength: 1, maxLength: 200 }
+        emailBody: { type: string, minLength: 1, maxLength: 5000 }
+    Draft:
+      allOf:
+        - $ref: "#/components/schemas/DraftInput"
+        - type: object
+          required: [id, channel, personId, runId, storyId, storyVersion, selectedFact, reason, status, contactState, emailState, linkedinOpenedAt, linkedinSentAt, updatedAt]
+          properties:
+            id: { type: string }
+            channel: { type: string, enum: [linkedin, email] }
+            personId: { type: string }
+            runId: { type: string }
+            storyId: { type: string }
+            storyVersion: { type: integer }
+            selectedFact: { type: string }
+            reason: { type: string }
+            status: { type: string, enum: [ready, invalidated] }
+            contactState: { type: string, enum: [none, opened, confirmed_sent] }
+            emailState: { type: string, enum: [not_sent, blocked, uncertain, sent] }
+            linkedinOpenedAt: { type: [string, "null"] }
+            linkedinSentAt: { type: [string, "null"] }
+            updatedAt: { type: string }
+    RunInput:
+      type: object
+      required: [idempotencyKey]
+      properties:
+        idempotencyKey: { type: string, minLength: 8, maxLength: 100 }
+    AdvanceInput:
+      type: object
+      required: [cursor, attempt]
+      properties:
+        cursor: { type: integer, minimum: 0 }
+        attempt: { type: integer, minimum: 1 }
+    StepEvent:
+      type: object
+      required: [id, step, label, attempt, status, result, durationMs, at]
+      properties:
+        id: { type: string }
+        step: { type: integer }
+        label: { type: string }
+        attempt: { type: integer }
+        status: { type: string, enum: [completed, interrupted, running] }
+        result: { type: string }
+        durationMs: { type: number }
+        at: { type: string }
+    Attempt:
+      type: object
+      required: [number, status, startedAt, savedBefore, savedAfter]
+      properties:
+        number: { type: integer }
+        status: { type: string, enum: [running, interrupted, completed] }
+        startedAt: { type: string }
+        savedBefore: { type: integer }
+        savedAfter: { type: integer }
+    Run:
+      type: object
+      required: [id, messagePlan, recordsFound, alreadyQueued, capSkipped, status, attempt, cursor, target, saved, localDate, startedAt, personIds, events, attempts, injectedFailure, duplicatesRemoved, held, unreachable]
+      properties:
+        id: { type: string }
+        messagePlan: { type: array, items: { $ref: "#/components/schemas/PlannedMessage" } }
+        recordsFound: { type: integer, minimum: 0 }
+        alreadyQueued: { type: integer, minimum: 0 }
+        capSkipped: { type: integer, minimum: 0 }
+        status: { type: string, enum: [running, interrupted, completed] }
+        attempt: { type: integer }
+        cursor: { type: integer }
+        target: { type: integer }
+        saved: { type: integer }
+        localDate: { type: string }
+        startedAt: { type: string }
+        personIds: { type: array, items: { type: string } }
+        events: { type: array, items: { $ref: "#/components/schemas/StepEvent" } }
+        attempts: { type: array, items: { $ref: "#/components/schemas/Attempt" } }
+        injectedFailure: { type: boolean }
+        duplicatesRemoved: { type: integer }
+        held: { type: integer }
+        unreachable: { type: integer }
+    DailyUsage:
+      type: object
+      required: [date, count, remaining, maximum]
+      properties:
+        date: { type: string }
+        count: { type: integer }
+        remaining: { type: integer }
+        maximum: { type: integer }
+    IntegrationStatus:
+      type: object
+      required: [name, status, detail]
+      properties:
+        name: { type: string }
+        status: { type: string, enum: [connected, pending, disabled] }
+        detail: { type: string }
+    Workspace:
+      type: object
+      required: [inputPolicy, revision, efficiency, contactHistory, mode, sampleData, storage, profile, stories, applications, interests, people, drafts, runs, daily, integrations, notice]
+      properties:
+        inputPolicy: { type: string, enum: [sample_only, private] }
+        revision: { type: integer, minimum: 0 }
+        efficiency: { $ref: "#/components/schemas/CallEfficiency" }
+        contactHistory: { type: array, items: { $ref: "#/components/schemas/ContactEvent" } }
+        mode: { type: string, enum: [demo, private] }
+        sampleData: { type: boolean }
+        storage: { type: string }
+        notice: { type: string }
+        profile: { $ref: "#/components/schemas/Profile" }
+        stories: { type: array, items: { $ref: "#/components/schemas/Story" } }
+        applications: { type: array, items: { $ref: "#/components/schemas/Application" } }
+        interests: { type: array, items: { $ref: "#/components/schemas/Interest" } }
+        people: { type: array, items: { $ref: "#/components/schemas/Person" } }
+        drafts: { type: array, items: { $ref: "#/components/schemas/Draft" } }
+        runs: { type: array, items: { $ref: "#/components/schemas/Run" } }
+        daily: { $ref: "#/components/schemas/DailyUsage" }
+        integrations: { type: array, items: { $ref: "#/components/schemas/IntegrationStatus" } }
+    DraftActionInput:
+      type: object
+      required: [action, version]
+      properties:
+        action: { type: string, enum: [validate, open_linkedin, undo_open, confirm_sent, independent_email, coordinate_followup, approve_email, regenerate] }
+        version: { type: integer, minimum: 1 }
+        storyId: { type: string }
+        recipient: { type: string }
+    IdentityInput:
+      type: object
+      required: [confirmed]
+      properties:
+        confirmed: { type: boolean }
+    PlannedMessage:
+      type: object
+      required: [personId, channel]
+      properties:
+        personId: { type: string }
+        channel: { type: string, enum: [linkedin, email] }
+    SampleActionInput:
+      type: object
+      required: [action, choice]
+      additionalProperties: false
+      properties:
+        action: { type: string, enum: [story, permission, add_story, wording, application, interest, profile, bounce] }
+        choice: { type: string, enum: [original, alternate, private, tone_only, mentionable, campus, api, docs, add, withdraw, morning, later, bounce] }
+        entityId: { type: string, maxLength: 100 }
+        expectedVersion: { type: integer, minimum: 1 }
+    CleanupResult:
+      type: object
+      required: [expiredSessionsDeleted]
+      properties:
+        expiredSessionsDeleted: { type: integer, minimum: 0 }
+    CallEfficiency:
+      type: object
+      required: [modelCalls, enrichmentCalls, modelCallsAvoided, enrichmentCallsAvoided, scriptedOperations, explanation]
+      properties:
+        modelCalls: { type: integer, minimum: 0 }
+        enrichmentCalls: { type: integer, minimum: 0 }
+        modelCallsAvoided: { type: integer, minimum: 0 }
+        enrichmentCallsAvoided: { type: integer, minimum: 0 }
+        scriptedOperations: { type: integer, minimum: 0 }
+        explanation: { type: string }
+    ContactEvent:
+      type: object
+      required: [id, personId, draftId, action, at]
+      properties:
+        id: { type: string }
+        personId: { type: string }
+        draftId: { type: string }
+        action: { type: string, enum: [open_linkedin, undo_open, confirm_sent] }
+        at: { type: string }
+    PrivateStatus:
+      type: object
+      required: [authenticated, runtimeReady, uploadsEnabled, sendingEnabled, reason]
+      properties:
+        authenticated: { type: boolean }
+        runtimeReady: { type: boolean }
+        uploadsEnabled: { type: boolean }
+        sendingEnabled: { type: boolean }
+        reason: { type: string }
