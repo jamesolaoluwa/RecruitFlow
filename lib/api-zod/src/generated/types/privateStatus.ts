@@ -7,6 +7,7 @@
  */
 
 export interface PrivateStatus {
+  discoveryEnabled?: boolean;
   authenticated: boolean;
   runtimeReady: boolean;
   uploadsEnabled: boolean;

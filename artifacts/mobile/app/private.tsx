@@ -24,6 +24,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import * as AuthSession from 'expo-auth-session';
 import * as WebBrowser from 'expo-web-browser';
 import {
+  ApiError,
+  customFetch,
   getGetPrivateStatusQueryKey,
   getGetPrivateWorkspaceQueryKey,
   setAuthTokenGetter,
@@ -99,10 +101,12 @@ function PrivateGate() {
             <ActionButton label="Retry status check" onPress={() => void status.refetch()} />
           </View>
         ) : null}
+        {status.data?.discoveryEnabled && user?.id ? <PeopleSearch key={user.id} /> : null}
         {status.data && !privateReady ? (
           <View style={styles.panel}>
-            <Text style={styles.panelTitle}>Private workspace pending review</Text>
+            <Text style={styles.panelTitle}>{status.data.discoveryEnabled ? 'Private storage is off' : 'Private workspace pending review'}</Text>
             <Text style={styles.body}>{status.data.reason || 'Private persistence and uploads are disabled until runtime and migration review are complete.'}</Text>
+            {!status.data.discoveryEnabled ? <Text style={styles.small}>Apollo discovery is off for this account. In your own copy, see setup.md to connect a People Search key. A paid Apollo plan may be required.</Text> : null}
             <View style={styles.rule} />
             <Text style={styles.small}>Demo records are never shown here. No private files are uploaded or stored yet.</Text>
             <View style={styles.statusRow}><Text style={styles.statusLabel}>Private persistence</Text><Text style={styles.statusPending}>PENDING</Text></View>
@@ -126,6 +130,108 @@ function PrivateGate() {
           </View>
         ) : null}
       </ScrollView>
+    </View>
+  );
+}
+
+const fields = [
+  ['company', 'Company', 'Example'],
+  ['domain', 'Company domain', 'example.com'],
+  ['role', 'Role I applied for', 'Software Engineer'],
+  ['date', 'Date applied', 'YYYY-MM-DD'],
+  ['team', 'Team (optional)', 'Developer Platform'],
+  ['product', 'Product (optional)', 'Developer Tools'],
+] as const;
+function blankJob() {
+  const now = new Date();
+  const date = new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+  return { company: '', domain: '', role: '', date, team: '', product: '' };
+}
+type Recommendation = {
+  id: string; name: string; title: string; company: string; score: number; matchReason: string;
+};
+
+function PeopleSearch() {
+  const [jobs, setJobs] = useState(() => [blankJob()]);
+  const [titles, setTitles] = useState('Recruiter, Software Engineer, Engineering Manager');
+  const [results, setResults] = useState<Recommendation[] | null>(null);
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const filters = titles.split(',').map(t => t.trim()).filter(Boolean);
+  const ready = filters.length > 0 && filters.length <= 5 &&
+    jobs.every(job => job.company.trim() && job.domain.trim() && job.role.trim() && job.date.trim());
+
+  function resetResults() {
+    setMessage('');
+    setResults(null);
+  }
+
+  async function search() {
+    if (busy || !ready) return;
+    setBusy(true);
+    resetResults();
+    try {
+      const data = await customFetch<Recommendation[]>('/api/recruitflow/private/recommendations', {
+        method: 'POST', responseType: 'json',
+        credentials: Platform.OS === 'web' ? 'include' : undefined,
+        body: JSON.stringify({ applications: jobs, titles: filters }),
+      });
+      setResults(data);
+    } catch (error) {
+      const data: unknown = error instanceof ApiError ? error.data : null;
+      setMessage(data && typeof data === 'object' && 'error' in data && typeof data.error === 'string'
+        ? data.error : 'Search failed. Check your connection and sign-in.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <View style={styles.panel}>
+      <Text style={styles.kicker}>APOLLO PEOPLE SEARCH</Text>
+      <Text style={styles.panelTitle}>Who could I reach out to?</Text>
+      <Text style={styles.body}>Add up to five active applications. RecruitFlow checks role, team and product terms in each title and gives recent applications a boost.</Text>
+      {jobs.map((job, index) => (
+        <View key={index} style={styles.job}>
+          <Text style={styles.fieldLabel}>Application {index + 1}</Text>
+          {fields.map(([field, label, placeholder]) => (
+            <View key={field} style={styles.field}>
+              <Text style={styles.small}>{label}</Text>
+              <TextInput accessibilityLabel={label + ' ' + (index + 1)} editable={!busy}
+                value={job[field]} placeholder={placeholder} placeholderTextColor={colors.light.mutedForeground}
+                autoCapitalize="none" autoCorrect={false} maxLength={field === 'domain' ? 253 : 100}
+                style={styles.input} onChangeText={value => {
+                  resetResults();
+                  setJobs(current => current.map((item, i) => i === index ? { ...item, [field]: value } : item));
+                }} />
+            </View>
+          ))}
+          {jobs.length > 1 ? <ActionButton secondary disabled={busy} label="Remove application"
+            onPress={() => { resetResults(); setJobs(jobs.filter((_, i) => i !== index)); }} /> : null}
+        </View>
+      ))}
+      {jobs.length < 5 ? <ActionButton secondary disabled={busy} label="Add another application"
+        onPress={() => { resetResults(); setJobs([...jobs, blankJob()]); }} /> : null}
+      <Text style={styles.fieldLabel}>Who do you want to meet?</Text>
+      <Text style={styles.small}>Enter up to five job titles separated by commas.</Text>
+      <TextInput accessibilityLabel="Search titles" editable={!busy} style={styles.input} value={titles}
+        onChangeText={value => { resetResults(); setTitles(value); }} />
+      <Text style={styles.small}>Each search sends only company domains and search titles to Apollo. Your plan must include People Search. RecruitFlow keeps these results on this screen and sends no messages.</Text>
+      <ActionButton label={busy ? 'Searching…' : 'Recommend people'} disabled={busy || !ready} onPress={() => void search()} />
+      {message ? <Text accessibilityRole="alert" style={styles.error}>{message}</Text> : null}
+      {results?.length === 0 ? <Text style={styles.body}>No current matches. Check that the employer name matches Apollo or try broader job titles.</Text> : null}
+      {results?.length ? <Text style={styles.small}>Apollo may hide part of a name. Check each person’s current role before reaching out.</Text> : null}
+      {results?.map(person => (
+        <View key={person.id} style={styles.job}>
+          <Text style={styles.panelTitle}>{person.name}</Text>
+          <Text style={styles.body}>{person.title} · {person.company}</Text>
+          <Text style={styles.small}>{person.matchReason}</Text>
+          <Text selectable style={styles.small}>Apollo ID · {person.id}</Text>
+        </View>
+      ))}
+      {results ? <ActionButton secondary label="Clear applications and results" onPress={() => {
+        resetResults(); setJobs([blankJob()]); setTitles('');
+      }} /> : null}
     </View>
   );
 }
@@ -291,6 +397,7 @@ export default function PrivatePage() {
       <Feather name="lock" size={24} color={colors.light.pine} />
       <PageTitle>Private experience is locked.</PageTitle>
       <Text style={styles.body}>This challenge demo accepts fictional choices only. Sign-in, uploads and private records are not available here.</Text>
+      <Text style={styles.small}>Want recommendations for your own applications? Follow setup.md in the RecruitFlow repository to connect Apollo in your own copy. You may need a paid plan for People Search.</Text>
       <Pressable accessibilityRole="button" accessibilityLabel="Back to fictional demo" onPress={() => router.replace('/')} style={styles.back}>
         <Feather name="arrow-left" size={16} color={colors.light.pine} /><Text style={styles.backText}>Back to fictional demo</Text>
       </Pressable>
@@ -316,6 +423,8 @@ const styles = StyleSheet.create({
   backText: { fontFamily: 'Geist_600SemiBold', fontSize: 14, color: colors.light.primary },
   secondary: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 14, backgroundColor: colors.light.secondary },
   secondaryText: { color: colors.light.primary },
+  job: { gap: 10, borderTopWidth: 1, borderTopColor: colors.light.border, paddingTop: 16 },
+  field: { gap: 4 },
   privateContent: { width: '100%', maxWidth: 740, alignSelf: 'center', padding: 24, gap: 16 },
   authContent: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 24, gap: 14 },
   authScroll: { flex: 1 },

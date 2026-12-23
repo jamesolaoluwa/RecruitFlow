@@ -846,7 +846,13 @@ function QueueScreen({
 }) {
   const insets = useSafeAreaInsets();
   const [channel, setChannel] = useState<Draft['channel']>('linkedin');
-  const defaultPerson = workspace.people[0];
+  // Keep previously saved drafts accessible even after a role is withdrawn.
+  const queuedIds = new Set(workspace.drafts.map(draft => draft.personId));
+  const people = [...workspace.people].sort((a, b) =>
+    Number(queuedIds.has(b.id)) - Number(queuedIds.has(a.id)) ||
+    Number(a.identityStatus === 'held') - Number(b.identityStatus === 'held') ||
+    b.score - a.score || a.id.localeCompare(b.id));
+  const defaultPerson = people[0];
   const person = workspace.people.find((entry) => entry.id === selectedId) ?? (wide ? defaultPerson : undefined);
   const personDrafts = person ? workspace.drafts.filter(entry => entry.personId === person.id) : [];
   const draft = personDrafts.find(entry => entry.channel === channel) ?? personDrafts[0];
@@ -860,7 +866,7 @@ function QueueScreen({
       {(!selectedId || wide) ? (
         <View style={[styles.queueListColumn, wide && styles.queueListColumnWide]}>
           <QueueList
-            people={workspace.people}
+            people={people}
             drafts={workspace.drafts}
             selectedId={listSelectedId}
             onSelect={setSelectedId}
@@ -1001,7 +1007,7 @@ function LandscapeScreen({
       </View>
       <View style={styles.recordsList}>
         {isApplications ? (
-          workspace.applications.length ? workspace.applications.map((item) => (
+          workspace.applications.length ? [...workspace.applications].sort((a, b) => b.score - a.score || b.date.localeCompare(a.date)).map((item) => (
             <ApplicationCard key={item.id} item={item} sampleOnly={workspace.inputPolicy === 'sample_only'} onEdit={() => onForm({ kind: 'application', item })} onDelete={() => onDelete({ kind: 'application', id: item.id, label: item.company })} />
           )) : (
             <EmptyPanel title="Applications, when they’re real" description="Add an application once you’ve applied. Start with the company and the role description; the skill match comes from your actual profile." action={() => onForm({ kind: 'application' })} buttonLabel="Add an application" />

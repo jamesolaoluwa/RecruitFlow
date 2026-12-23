@@ -240,6 +240,57 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Workspace" }
+  /recruitflow/private/recommendations:
+    post:
+      operationId: searchPrivateRecommendations
+      description: Clerk owner only. One Apollo People Search request, without persistence.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [applications, titles]
+              properties:
+                applications:
+                  type: array
+                  minItems: 1
+                  maxItems: 5
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [company, domain, role, date]
+                    properties:
+                      company: { type: string, minLength: 1, maxLength: 100 }
+                      domain: { type: string, maxLength: 253 }
+                      role: { type: string, minLength: 1, maxLength: 100 }
+                      date: { type: string, format: date }
+                      team: { type: string, maxLength: 100 }
+                      product: { type: string, maxLength: 100 }
+                titles:
+                  type: array
+                  minItems: 1
+                  maxItems: 5
+                  items: { type: string, minLength: 1, maxLength: 80 }
+      responses:
+        "200":
+          description: Ranked People Search results
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 10
+                items:
+                  type: object
+                  required: [id, name, title, company, score, matchReason]
+                  properties:
+                    id: { type: string }
+                    name: { type: string }
+                    title: { type: string }
+                    company: { type: string }
+                    score: { type: integer }
+                    matchReason: { type: string }
   /recruitflow/private/status:
     get:
       operationId: getPrivateStatus
@@ -558,6 +609,7 @@ components:
       type: object
       required: [authenticated, runtimeReady, uploadsEnabled, sendingEnabled, reason]
       properties:
+        discoveryEnabled: { type: boolean }
         authenticated: { type: boolean }
         runtimeReady: { type: boolean }
         uploadsEnabled: { type: boolean }

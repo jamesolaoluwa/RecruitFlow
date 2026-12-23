@@ -4664,6 +4664,7 @@ export const ResolveDemoPersonResponse = zod.object({
 
 
 export const GetPrivateStatusResponse = zod.object({
+  "discoveryEnabled": zod.boolean().optional(),
   "authenticated": zod.boolean(),
   "runtimeReady": zod.boolean(),
   "uploadsEnabled": zod.boolean(),

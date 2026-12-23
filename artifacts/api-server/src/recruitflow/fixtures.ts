@@ -61,7 +61,7 @@ export function fixtureWorkspace(): { workspace: Workspace; candidates: Person[]
   const date = "2026-12-18";
   const applications: Application[] = companyData.map(([company, role, team, product, description, status], i) => ({
     id: `application-${i + 1}`, version: 1, company, role, team, product, description,
-    status, date, url: "", matchReason: "", score: 0,
+    status, date: ["2026-12-18", "2026-12-17", "2026-12-15"][i], url: "", matchReason: "", score: 0,
   }));
   const people: Person[] = candidateData.map<Person>(([name, title, company, team, skill, channel], i) => ({
     id: `person-${i + 1}`,

@@ -3,6 +3,7 @@ import type {
   ApplicationInput, Draft, DraftActionInput, DraftInput, InterestInput,
   Person, Profile, Run, Story, StoryInput, Workspace,
 } from "@workspace/api-zod";
+import { buildMatcher } from "./recommendations";
 import { fixtureWorkspace } from "./fixtures";
 import { FlowError, requireItem } from "./errors";
 import { canonicalPerson, groupIdentities } from "./deduplication";
@@ -89,14 +90,10 @@ function rank(s: SandboxState): void {
     app.score = Math.min(99, 50 + shared.length * 5);
     app.matchReason = shared.length ? `Your approved experience documents ${shared.slice(0, 3).join(", ")}; this role asks for ${shared.slice(0, 3).join(", ")}.` : "No documented skill overlap yet. Add or approve relevant experience before prioritizing.";
   }
-  for (const p of [...s.candidates, ...s.workspace.people]) {
-    const application = s.workspace.applications.find(a => a.company.toLowerCase() === p.company.toLowerCase() && ["applied", "interviewing", "offer"].includes(a.status));
-    const interest = s.workspace.interests.find(i => i.company.toLowerCase() === p.company.toLowerCase());
-    const skill = overlap(`${p.skill} ${p.team}`, context);
-    p.score = (application ? 50 : interest ? 20 : 0) + skill.length * 7;
-    p.matchReason = application
-      ? `${application.status === "interviewing" ? "Interviewing" : "Active application"} · ${p.skill} connects your approved experience with the ${p.team} team.`
-      : `Company of interest · your documented ${p.skill} experience may be relevant. No active application.`;
+  const match = buildMatcher(s.workspace.applications, s.workspace.interests);
+  for (const person of [...s.candidates, ...s.workspace.people]) {
+    const skills = overlap(`${person.skill} ${person.team}`, context);
+    Object.assign(person, match(person, skills));
   }
 }
 
@@ -175,10 +172,10 @@ export function advanceRun(s: SandboxState, id: string, cursor: number, attempt:
     event(run, 1, `Ranked ${s.workspace.applications.length} applications using documented skill overlap. Interests remain eligible without an application.`, started);
   } else if (cursor === 2) {
     s.candidatesByRun[id] = s.candidates
-      .filter(person => s.workspace.profile.roles.some(role => person.title.toLowerCase().includes(role.trim().toLowerCase())))
+      .filter(person => person.score > 0 && s.workspace.profile.roles.some(role => person.title.toLowerCase().includes(role.trim().toLowerCase())))
       .sort((a, b) => b.score - a.score);
     run.recordsFound = s.candidatesByRun[id].length;
-    event(run, 2, `${s.candidatesByRun[id].length} fictional discovery records matched selected titles. Apollo was not called.`, started);
+    event(run, 2, `${s.candidatesByRun[id].length} fictional records matched your companies and selected titles. Ranked by application date, role, team, product and approved experience. No Apollo search.`, started);
   } else if (cursor === 3) {
     const requestedIds = new Set(candidates.map(person => person.id));
     // Keep conflicting evidence even if its title did not match the role filter.

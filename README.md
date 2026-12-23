@@ -8,17 +8,27 @@ One thing I’ve noticed when my friends and I are recruiting is how much time w
 
 Most times, by the time I’m ready to send a message, I’ve gone back to read the job description, looked through the person’s profile and tried to figure out which of my experiences would be relevant to them.
 
-That’s why I built **RecruitFlow**. I wanted to open the app in the morning, see who I could reach out to and why, and have a personalized email or LinkedIn message ready for me to review.
+That’s why I built **RecruitFlow**. It looks at the jobs I’ve applied to recently and **recommends people I could reach out to**. I can see which role led to each recommendation, why that person came up and, in the demo, what I could say to them.
 
 ![Six RecruitFlow designs covering the morning queue, applications, story permissions, channel drafts, workflow and recovery](docs/submission/02%20-%20App%20images/Galleries/RecruitFlow-Gallery.jpg)
 
+## How does it decide who to recommend?
+
+Say I applied for a frontend role on the Patient Experience team at Cedar Health. I’d probably want to speak to an engineer on that team about the work they do. I’d also want to know who works on Care Navigation, the product I’d be building.
+
+That’s how I ended up with Jordan and Nina in the sample queue. Jordan is a frontend engineer on Patient Experience. Nina is an engineering manager whose team is listed as Care Navigation. They work at the same company, but I have a different reason for reaching out to each of them.
+
+The [matching code](artifacts/api-server/src/recruitflow/recommendations.ts) checks each person against **every active application** I’ve entered for their company. More recent applications get a small boost. If I applied to two teams at the same company, a closer match to the older role can still win. In the demo, the app also considers experiences I’ve approved and companies I’ve saved as interests. When I select someone, I can see what matched under **Why this person**.
+
+**Want to try it with your own applications?** I added an optional [Apollo People Search setup](setup.md) for anyone running their own copy. Enter your applications in **Private**, choose the job titles you’re interested in and tap **Recommend people**. You may need a paid Apollo plan. The public challenge demo stays fictional.
+
 ## What you can try right now
 
-[Open the demo](https://recruitflow.replit.app/). I used fictional people and applications so you can try the whole process without signing in, uploading your résumé or messaging anyone. The app actually ranks the roles and saves the drafts. Live contact discovery and email sending are still on my list.
+[Open the demo](https://recruitflow.replit.app/). I used fictional people and applications so you can try the whole process without signing in, uploading your résumé or messaging anyone. The demo ranks the roles, recommends people and saves the drafts for review. You don’t need an Apollo account to try it.
 
-One thing you’ll notice is that the app stops after saving **7 of 9 messages**. I did that on purpose. If I’ve already worked on seven messages and something goes wrong with the eighth, why should I have to start all over?
+I added **Try recovery scenario** so you can see what happens if something goes wrong halfway through. In that example, the app simulates a timeout after saving **7 of 9 drafts**. When I click recover, it picks up from the eighth draft. The first seven stay exactly as I left them.
 
-1. On **How it works**, refresh the page once you see seven saved messages. If you’ve already completed the run, click **Try recovery scenario** first.
+1. Open **How it works**. If the run is complete, click **Try recovery scenario**. Refresh the page once you see seven saved messages.
 2. Click **Recover 2 missing messages**. You should still have the first seven, plus the two that were missing.
 3. Check **Save queue**. You’ll see nine saved messages, no duplicates and no messages sent.
 4. Open **Morning queue** and look for Jordan Ellis. You can see the email draft and the experience the app used to write it.
@@ -50,7 +60,7 @@ I set a daily limit of **10 new people**. If I have both your email and your Lin
 | --- | --- |
 | Load context | The app found three profile facts and three stories it could mention. It left out private stories and samples meant only to show how I write. |
 | Rank roles | It compared the skills in the profile with three job descriptions. I can also include companies I’m interested in even if I haven’t applied yet. |
-| Find people | Nine sample records matched the job titles I selected. |
+| Find people | Nine sample records matched my target companies and the job titles I selected. The app ranked them before checking for duplicates. |
 | Remove duplicates | Two records belonged to the same person. Combining their contact details left eight people. |
 | Check channels | One person’s details conflicted and another had no usable contact information. That left six people and four spots for the day. |
 | Draft messages | Three people had both channels, two had email only and one had LinkedIn only. That gave me five emails and four LinkedIn notes. |
@@ -101,6 +111,12 @@ flowchart TB
     class Client,API,PG,SQ,Store,Job mint
 ~~~
 
+### Where does Apollo fit in?
+
+I kept the search for real people separate from the public demo. In my own copy, the server checks that I’m the signed-in owner before it sends Apollo the company domains and job titles I selected. It checks the current employer on each result, removes duplicate IDs and uses the same matching code to recommend up to ten people. If a title mentions a product, I treat that as a reason to look closer. I still need to confirm what that person works on.
+
+The [private screen](artifacts/mobile/app/private.tsx) keeps the results in memory. The [server](artifacts/api-server/src/recruitflow/apollo.ts) never adds them to the demo database or the draft queue. I haven’t enabled email lookups or sending.
+
 ### What happens if I click retry twice?
 
 The [workflow engine](artifacts/api-server/src/recruitflow/engine.ts) checks which step and attempt the request belongs to. If the run has already moved on, it ignores the old request. PostgreSQL locks that session’s row while the server updates it, so two requests can’t change the same saved state at once.
@@ -141,7 +157,7 @@ There’s a similar issue when I have the app open on two devices. If I change a
 | Node.js 24, Express, OpenAPI, Orval, Zod and TanStack Query | I could describe an API request once and generate the client and validation code from it. | When I change the API, I need to regenerate the code and check both sides. |
 | Skill matching and templates | I wanted to be able to point to the exact story behind a sentence. The demo can do that without calling a model. | Two people can describe the same skill differently, and a keyword match can miss that. The drafts can also get repetitive. |
 | SQLite locally and PostgreSQL JSONB on Neon | I can save a draft and its progress together in one transaction. | As the history grows, rewriting the whole session gets expensive. I’d move drafts and events into separate tables. |
-| Fictional contacts | I found out that the Apollo people search endpoint I wanted required a paid plan. Using sample data also lets everyone try the same failure without spending credits. | I still need to test how accurately the app finds real people and verifies their contact details. |
+| Clerk and optional Apollo People Search | Apollo asked me to upgrade when I tried to enable People Search. I wanted anyone to be able to try the demo, so I made live search optional and limited it to the signed-in owner of each copy. | Apollo can mask surnames and omit details about a person’s team. Filtering by current company name also means I can miss people if the company uses a different name on Apollo. |
 
 ## How I used MCP and managed secrets
 
@@ -156,7 +172,7 @@ The main thing I wanted to avoid was having someone open the public link and see
 
 ## What I tested
 
-I wanted to know if the seven drafts would survive a refresh, if two retries could create duplicates and if someone else opening the link could see my queue. I also tested what happens when I change my story permissions or reach my daily limit. All **29 [core tests](artifacts/api-server/tests/recruitflow.test.ts)** passed when I checked the submission.
+I wanted to know if the seven drafts would survive a refresh, if two retries could create duplicates and if someone else opening the link could see my queue. I also tested what happens when I change my story permissions or reach my daily limit. The [core tests](artifacts/api-server/tests/recruitflow.test.ts) also cover [recommendations and Apollo access](artifacts/api-server/tests/recommendations.test.ts). I used simulated Apollo responses to check what happens when someone changes employers, a key lacks access or a search hits a rate limit.
 
 To run them yourself, use Node.js 24 and the pnpm version in [package.json](package.json). You can run the core tests locally without any provider keys.
 
@@ -169,7 +185,7 @@ pnpm run typecheck
 <details>
 <summary>Replit preview and integration tests</summary>
 
-In a Replit development workspace, install dependencies and run the **Project** workflow. The mobile service serves the Expo interface at the root and the API service handles `/api`. The local demo uses SQLite when the dedicated Neon URL is absent. Keep the private workspace disabled. The [migration proposals](docs/migrations) are for review and the isolated database test. The app does not apply them on startup.
+In a Replit development workspace, install dependencies and run the **Project** workflow. The mobile service serves the Expo interface at the root and the API service handles `/api`. The local demo uses SQLite when the dedicated Neon URL is absent. For the public demo, leave private access off. The [migration proposals](docs/migrations) are for review and the isolated database test. The app does not apply them on startup.
 
 With PostgreSQL’s `initdb`, `pg_ctl` and `psql` on your path, run the database suite as a non-root user. It starts a disposable local cluster.
 
@@ -192,7 +208,7 @@ Now, I know there are already a lot of tools out there for recruiting. Most of t
 
 My goal is to be able to reach out to the right person in **two clicks** (at least in the final product). I’d like to see why the app picked that person, review the message and decide whether to send it. Hopefully, that also increases my chances of hearing back.
 
-Next, I’ll add verified contact discovery in a private workspace and let users approve the exact message and recipient before sending through a connected email account. If my email provider times out, there’s a chance the message already went through. I’ll need to check that before offering to send it again.
+Next, I want RecruitFlow to verify the contact details for someone I’ve picked and draft a message for them. I’d review the message and the recipient before sending it through my email account. If my email provider times out, there’s a chance the message already went through. I’ll need to check that before offering to send it again.
 
 So far, feedback from my friends has been good.
 

@@ -12,6 +12,7 @@ import {
 import { SandboxStore } from "../src/recruitflow/store";
 import "./recruitflow-safety.test";
 import "./demo-policy.test";
+import "./recommendations.test";
 
 function settle(s: SandboxState): void {
   for (let n = 0; n < 100 && s.workspace.runs[0].status === "running"; n++) {

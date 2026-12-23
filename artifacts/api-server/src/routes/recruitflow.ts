@@ -8,6 +8,7 @@ import {
   ActOnDemoDraftParams, ActOnDemoDraftBody,
   ResolveDemoPersonParams, ResolveDemoPersonBody, GetPrivateStatusResponse, ApplyDemoSampleActionBody, CleanupDemoSessionsResponse,
 } from "@workspace/api-zod";
+import { canSearch, createDiscovery } from "../recruitflow/apollo";
 import { sandboxStore } from "../recruitflow/store";
 import * as engine from "../recruitflow/engine";
 import { applySampleAction, assertSampleActionKeys, rejectPublicFreeText } from "../recruitflow/sample-policy";
@@ -99,10 +100,20 @@ router.use("/recruitflow/private", (req, _res, next) => {
   if (!getAuth(req).userId) throw new FlowError(401, "The separate private workspace requires authentication and is not enabled in the public demo.");
   next();
 });
-router.get("/recruitflow/private/status", (_req, res) => {
+const discovery = createDiscovery(fetch);
+const apolloConfig = () => ({
+  APOLLO_API_KEY: process.env.APOLLO_API_KEY,
+  RECRUITFLOW_APOLLO_USER_ID: process.env.RECRUITFLOW_APOLLO_USER_ID,
+});
+router.post("/recruitflow/private/recommendations", async (req, res): Promise<void> => {
+  if (!req.is("application/json")) throw new FlowError(415, "Send a JSON request.");
+  res.json(await discovery(getAuth(req).userId, apolloConfig(), req.body));
+});
+router.get("/recruitflow/private/status", (req, res) => {
   res.json(GetPrivateStatusResponse.parse({
+    discoveryEnabled: canSearch(getAuth(req).userId, apolloConfig()),
     authenticated: true, runtimeReady: false, uploadsEnabled: false, sendingEnabled: false,
-    reason: "Private access, uploads and sending remain disabled. Only isolated fictional demo storage may be enabled in this build.",
+    reason: "Private storage, uploads and sending remain disabled.",
   }));
 });
 router.use("/recruitflow/private", () => { throw new FlowError(503, "Private data access and uploads are disabled. No private data was read or saved."); });
